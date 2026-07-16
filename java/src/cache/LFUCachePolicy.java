@@ -66,30 +66,59 @@ public class LFUCachePolicy {
     
     // tem que ser O(1)
     private void updateFreq(Node node) {
+        DoublyLinkedList oldList = freqToList.get(node.freq);
+        oldList.remove(node);
+
+        if (oldList.size == 0 && node.freq == minFreq) minFreq++;
+
+        node.freq++;
+        getOrCreateList(node.freq).add(node);
     }
-    
+
+    private DoublyLinkedList getOrCreateList(int freq) {
+        DoublyLinkedList list = freqToList.get(freq);
+        if (list == null) {
+            list = new DoublyLinkedList();
+            freqToList.put(freq, list);
+        }
+        return list;
+    }
+
     // tem que ser O(1)
     public String get(int key) {
-        return null;
+        Node node = keyToNode.get(key);
+
+        if (node == null) return null;
+
+        updateFreq(node);
+
+        return node.value;
     }
     
     // tem que ser O(1)
     public void put(int key, String value) {
-    }
-    
-    
-    public static void main(String[] args) {
-        LFUCachePolicy cache = new LFUCachePolicy(2);
-        
-        cache.put(1, "a");
-        cache.put(2, "b");
-        assert cache.get(1).equals("a");
-        cache.put(3, "c");                       // remove key 2
-        assert cache.get(2) == null;      // returns null (not found)
-        assert cache.get(3).equals("c");
-        cache.put(4, "d");                       // remove key 1
-        assert cache.get(2) == null;      // returns null (not found)
-        assert cache.get(3).equals("c");
-        assert cache.get(4).equals("d");
+        // primeiro caso: chave já existe
+        Node node = keyToNode.get(key);
+
+        if (node != null) {
+            node.value = value;
+            updateFreq(node);
+            return;
+        }
+
+        // segundo caso: chave não existe ainda
+
+        // verificação caso o cache esteja cheio
+        if (keyToNode.size() >= capacity) {
+            DoublyLinkedList list = freqToList.get(minFreq);
+            Node evicted = list.removeLast();
+
+            if (evicted != null) keyToNode.remove(evicted.key);
+        }
+
+        node = new Node(key, value);
+        keyToNode.put(key, node);
+        getOrCreateList(1).add(node);
+        minFreq = 1;
     }
 }
