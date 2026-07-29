@@ -121,4 +121,12 @@ public class LFUCachePolicy {
         getOrCreateList(1).add(node);
         minFreq = 1;
     }
+
+    public int size() {
+        return this.keyToNode.size();
+    }
+
+    public boolean isFull() {
+        return this.size() == this.capacity;
+    }
 }
