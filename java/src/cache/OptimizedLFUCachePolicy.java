@@ -51,13 +51,13 @@ class DoublyLinkedList {
     }
 }
 
-public class LFUCachePolicy {
+public class OptimizedLFUCachePolicy implements CachePolicy {
     private int capacity;
     private int minFreq;
     private Map<Integer, Node> keyToNode;
     private Map<Integer, DoublyLinkedList> freqToList;
     
-    public LFUCachePolicy(int capacity) {
+    public OptimizedLFUCachePolicy(int capacity) {
         this.capacity = capacity;
         this.minFreq = 0;
         this.keyToNode = new HashMap<>();

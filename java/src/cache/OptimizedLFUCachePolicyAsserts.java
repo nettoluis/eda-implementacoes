@@ -1,6 +1,6 @@
-public class LFUCachePolicyAsserts {
+public class OptimizedLFUCachePolicyAsserts {
     public static void main(String[] args) {
-        LFUCachePolicy cache = new LFUCachePolicy(2);
+        OptimizedLFUCachePolicy cache = new OptimizedLFUCachePolicy(2);
         
         assert !cache.isFull(); //empty cache
         cache.put(1, "a");
