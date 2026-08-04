@@ -1,19 +1,18 @@
 public class NonOptimizedLFUCachePolicyAsserts {
     public static void main(String[] args) {
-        NonOptimizedLFUCachePolicy cache = new NonOptimizedLFUCachePolicy(2);
+        NonOptimizedLFUCachePolicy cache = new NonOptimizedLFUCachePolicy(3);
         
         assert !cache.isFull(); //empty cache
-        cache.put(1, "a");
+        cache.get("a");
         assert !cache.isFull(); //not full cache 
-        cache.put(2, "b");
-        assert cache.get(1).equals("a");
-        assert cache.isFull();  //from this point, the cache will be always full           
-        cache.put(3, "c");                       // remove key 2
-        assert cache.get(2) == null;      // returns null (not found)
-        assert cache.get(3).equals("c");
-        cache.put(4, "d");                       // remove key 1
-        assert cache.get(2) == null;      // returns null (not found)
-        assert cache.get(3).equals("c");
-        assert cache.get(4).equals("d");
+        cache.get("b");
+        assert cache.get("a").equals("a");
+        assert !cache.isFull();  //from this point, the cache will be always full           
+        assert cache.get("c") == null;                       // remove "b"
+        assert cache.get("c").equals("c");
+        assert cache.get("d") == null;                       // remove "a"
+        assert cache.get("c").equals("c");
+        assert cache.get("d").equals("d");
+        assert cache.getLFU().equals("a");
     }
 }

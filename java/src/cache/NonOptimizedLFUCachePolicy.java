@@ -1,74 +1,36 @@
-import java.util.*;
 
-public class NonOptimizedLFUCachePolicy implements CachePolicy {
+public class NonOptimizedLFUCachePolicy {
     private int capacity;
-    private DoublyLinkedList cache;
+    private LinkedList cache;
     
     public NonOptimizedLFUCachePolicy(int capacity) {
         this.capacity = capacity;
-        this.cache = new DoublyLinkedList();
+        this.cache = new LinkedList();
     }
     
     // O(1)
-    private void updateFreq(Node node) {
-        node.freq++;
+    private void updateFrequency(Node node) {
+        node.frequency++;
     }
 
+    public String get(String value) {
+        Node toSearch = cache.getNode(value);
 
-    // O(n)
-    public String get(int key) {
-        Node aux = search(key);
+        if (toSearch != null) {
+            updateFrequency(toSearch);
+            cache.sortByFrequency(toSearch);
+            return toSearch.value;
 
-        if (aux == this.cache.tail) return null;
-        else updateFreq(aux);
-
-        return aux.value;
-    }
-    
-    // O(n)
-    public void put(int key, String value) {
-        Node aux = search(key);
-
-        // key já está em cache
-        if (aux != this.cache.tail) {
-            aux.value = value;
-            updateFreq(aux);
-            return;
+        } else if (this.isFull()) {
+            cache.removeLFU();
         }
 
-        // key não existe e cache cheio
-        if (this.isFull()) {
-            Node lfu = findLFU();
-            this.cache.remove(lfu);
-        }
-
-        Node newNode = new Node(key, value);
-        this.cache.add(newNode);
+        cache.addFirst(value);
+        return null;
     }
 
-    // O(n)
-    private Node search(int key) {
-        Node aux = this.cache.head.next;
-
-        while (aux != this.cache.tail && aux.key != key) {
-            aux = aux.next;
-        }
-
-        return aux;
-    }
-
-    // O(n)
-    private Node findLFU() {
-        Node lfu = null;
-        Node aux = this.cache.tail.prev;
-        while (aux != this.cache.head) {
-            if (lfu == null || aux.freq < lfu.freq) {
-                lfu = aux;
-            }
-            aux = aux.prev;
-        }
-
-        return lfu;
+    public String getLFU() {
+        return this.cache.getLFU().value;
     }
 
     public int size() {
@@ -77,5 +39,9 @@ public class NonOptimizedLFUCachePolicy implements CachePolicy {
 
     public boolean isFull() {
         return this.size() == this.capacity;
+    }
+
+    public String toString() {
+        return this.cache.toString();
     }
 }
